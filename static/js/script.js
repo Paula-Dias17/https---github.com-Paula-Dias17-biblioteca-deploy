@@ -1,0 +1,80 @@
+const spinner = `
+<div class="d-flex justify-content-center align-items-center" style="height: 200px;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>`
+
+document.querySelectorAll(".detalharLivro").forEach(function(elemento) {
+    elemento.addEventListener("click", function() {
+        document.querySelector("#modal-livro .modal-body").innerHTML = spinner;
+        // Pega a URL do livro a partir do atributo data-url
+        const dataUrl = this.dataset.url;
+        fetch(dataUrl)
+            .then((response) => response.text())
+            .then((html) => {
+                document.querySelector("#modal-livro .modal-body").innerHTML = html;
+            });
+    });
+});
+
+document.querySelectorAll(".form-like").forEach(function(form) {
+    form.addEventListener("submit", function(evento) {
+      evento.preventDefault(); // evita a submissão "normal" do form
+      const formData = new FormData(this);
+      fetch(this.getAttribute("action"), {
+        method: "POST",
+        body: new URLSearchParams(formData)
+      })
+        .then((response) => response.json())
+        .then((resposta) => {
+          if (resposta.like) {
+            document.querySelector(`#like-${resposta.id_livro}`).innerHTML = `<span>${resposta.favoritos}</span><i class="bi bi-heart-fill ms-1"></i>`;
+          } else {
+            document.querySelector(`#like-${resposta.id_livro}`).innerHTML = `<span>${resposta.favoritos}</span><i class="bi bi-heart ms-1"></i>`;
+          }
+          buscarMensagens();
+        })
+        .catch((error) => {
+          alert(error);
+        });
+    });
+  });
+
+  function buscarMensagens() {
+    fetch(mensagensUrl)
+      .then((response) => response.text())
+      .then((html) => {
+        document.querySelector("#div-mensagens").innerHTML = html;
+      });
+  }
+
+  const generosSelect = document.querySelector("#generos-select");
+  if (generosSelect) {
+    generosSelect.addEventListener("change", function() {
+      const urlFiltrada = `${livrosUrl}?f=${this.value}`;
+      document.querySelector(".album").innerHTML = spinner;
+      fetch(urlFiltrada)
+        .then((response) => response.text())
+        .then((html) => {
+          document.querySelector(".album").innerHTML = html;
+        });
+    });
+  }
+
+  function criarEventoPaginacao() {
+    document.querySelectorAll(".page-link").forEach(function(link) {
+      link.addEventListener("click", function(evento) {
+        evento.preventDefault();
+        const url = this.dataset.url;
+        document.querySelector(".album").innerHTML = spinner;
+        fetch(url)
+          .then((response) => response.text())
+          .then((html) => {
+            document.querySelector(".album").innerHTML = html;
+            criarEventoPaginacao();
+          });
+      });
+    });
+  }
+  criarEventoPaginacao();

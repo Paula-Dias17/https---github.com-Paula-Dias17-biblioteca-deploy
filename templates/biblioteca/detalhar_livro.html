@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ livro.titulo }}{% endblock %}
+{% block content %}
+<div class="container">
+  <h3 class="display-3"> {{ livro.titulo }} </h3>
+</div>
+<section class="album py-5 bg-body-tertiary">
+  <div class="container">
+    {% include "biblioteca/partials/_detalhar_livro.html" %}
+  </div>
+</section>
+{% endblock %}
